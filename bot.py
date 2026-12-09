@@ -9,6 +9,7 @@ from typing import Optional
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
@@ -481,7 +482,13 @@ async def main() -> None:
         raise RuntimeError("Не знайдено BOT_TOKEN у змінних середовища або файлі .env")
 
     db.init_db()
-    bot = Bot(token=token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    proxy_url = os.getenv("https_proxy") or os.getenv("http_proxy")
+    session = AiohttpSession(proxy=proxy_url) if proxy_url else None
+    bot = Bot(
+        token=token,
+        session=session,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+    )
     dp = Dispatcher()
     dp.include_router(router)
     await dp.start_polling(bot)
